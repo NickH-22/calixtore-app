@@ -19,4 +19,6 @@ public interface MarcaService {
     MarcaDto.Response disable(Integer id);
 
     MarcaDto.Response enable(Integer id);
+
+    void delete(Integer id);
 }

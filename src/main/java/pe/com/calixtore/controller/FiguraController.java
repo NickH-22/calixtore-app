@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import pe.com.calixtore.dto.FiguraDto;
@@ -65,12 +66,12 @@ public class FiguraController {
         @Valid @ModelAttribute("form") FiguraForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> figuraService.create(toRequest(form)))) {
             cargarCombos(model);
             model.addAttribute("activePage", "catalogo");
             return "figuras/form";
         }
-        figuraService.create(toRequest(form));
         return "redirect:/figuras";
     }
 
@@ -99,13 +100,13 @@ public class FiguraController {
         @Valid @ModelAttribute("form") FiguraForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> figuraService.update(id, toRequest(form)))) {
             model.addAttribute("idFigura", id);
             cargarCombos(model);
             model.addAttribute("activePage", "catalogo");
             return "figuras/form";
         }
-        figuraService.update(id, toRequest(form));
         return "redirect:/figuras/" + id;
     }
 
@@ -123,6 +124,16 @@ public class FiguraController {
         return desdeHabilitar
             ? "redirect:/figuras/habilitar"
             : "redirect:/figuras/" + id;
+    }
+
+    @PostMapping("/{id}/eliminar")
+    @PreAuthorize("hasAnyRole('ADMIN','ALMACEN')")
+    public String eliminar(
+        @PathVariable Integer id, RedirectAttributes redirectAttributes) {
+        figuraService.delete(id);
+        redirectAttributes.addFlashAttribute(
+            "mensaje", "Registro eliminado correctamente");
+        return "redirect:/figuras";
     }
 
     private void cargarCombos(Model model) {

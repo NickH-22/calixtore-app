@@ -29,6 +29,8 @@
                    sec:authorize="hasAnyRole('ADMIN','ALMACEN')">Marcas</a>
                 <a th:href="@{/lineas/listar}"
                    sec:authorize="hasAnyRole('ADMIN','ALMACEN')">Líneas</a>
+                <a th:href="@{/metodos-pago/listar}"
+                   sec:authorize="hasAnyRole('ADMIN','VENDEDOR')">Métodos de pago</a>
             </div>
         </div>
         <a th:href="@{/clientes/listar}"

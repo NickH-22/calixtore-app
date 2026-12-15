@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalle método de pago</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('catalogos')}"></div>
+<main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
+    <h1 th:text="${metodoPago.nombre}"></h1>
+    <p><b>Descripción:</b> <span th:text="${metodoPago.descripcion}"></span></p>
+    <div class="actions"><a class="btn" th:href="@{/metodos-pago/{id}/editar(id=${metodoPago.id})}">Editar</a>
+        <form th:action="@{/metodos-pago/{id}/estado(id=${metodoPago.id})}" method="post">
+            <input type="hidden" name="activo" th:value="${!metodoPago.estado}">
+            <button class="btn secondary" type="submit"
+                    th:text="${metodoPago.estado ? 'Deshabilitar' : 'Habilitar'}"></button>
+        </form>
+        <form th:replace="~{fragments/detail-actions :: eliminar(@{/metodos-pago/{id}/eliminar(id=${metodoPago.id})})}"></form>
+        <div th:replace="~{fragments/detail-actions :: back}"></div>
+    </div>
+</main>
+</body>
+</html>

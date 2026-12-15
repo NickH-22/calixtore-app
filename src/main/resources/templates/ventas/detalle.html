@@ -5,6 +5,7 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar('ventas')}"></div>
 <main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
     <h1>Venta <span th:text="${venta.id}"></span></h1>
     <p><b>Cliente:</b> <span th:text="${venta.cliente}"></span></p>
     <p><b>Usuario:</b> <span th:text="${venta.usuario}"></span></p>
@@ -12,6 +13,7 @@
     <p><b>Subtotal:</b> <span th:text="${venta.subtotal}"></span></p>
     <p><b>Descuento:</b> <span th:text="${venta.descuento}"></span></p>
     <p><b>Total:</b> <span th:text="${venta.total}"></span></p>
+    <p><b>Estado:</b> <span th:text="${venta.estado ? 'Registrada' : 'Anulada'}"></span></p>
     <h2>Detalles</h2>
     <table><thead><tr><th>Figura</th><th>Cantidad</th><th>Precio</th><th>Descuento</th><th>Subtotal</th></tr></thead>
     <tbody><tr th:each="detalle : ${venta.detalles}">
@@ -20,7 +22,8 @@
         <td th:text="${detalle.subtotal}"></td>
     </tr></tbody></table>
     <div class="actions">
-        <form th:action="@{/ventas/{id}/estado(id=${venta.id})}" method="post">
+        <form th:action="@{/ventas/{id}/estado(id=${venta.id})}" method="post"
+              onsubmit="return confirm('¿Seguro que deseas anular esta venta? El stock se devolverá al inventario.')">
             <button class="btn secondary" type="submit" th:if="${venta.estado}">Anular venta</button>
         </form>
         <div th:replace="~{fragments/detail-actions :: back}"></div>

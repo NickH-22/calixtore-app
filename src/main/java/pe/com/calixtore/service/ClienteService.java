@@ -19,4 +19,6 @@ public interface ClienteService {
     ClienteDto.Response disable(Integer id);
 
     ClienteDto.Response enable(Integer id);
+
+    void delete(Integer id);
 }

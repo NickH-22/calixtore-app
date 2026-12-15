@@ -4,7 +4,7 @@ Sistema web de ventas e inventario para figuras coleccionables.
 
 ## Requisitos
 
-- Java JDK 25
+- Java JDK 17 o superior
 - MySQL 8
 - Git
 
@@ -67,6 +67,35 @@ El script `db.sql` incluye:
 - **Base desconocida:** ejecuta nuevamente `db.sql`.
 - **Puerto ocupado:** cambia `server.port` en `application.properties`.
 - **Archivo de configuración inexistente:** vuelve a copiar el archivo `.example`.
+
+## Despliegue en AWS
+
+Estas variables de entorno reemplazan lo que diga `application.properties`,
+sin cambiar el código. En Elastic Beanstalk se agregan en las propiedades de
+entorno:
+
+| Variable | Ejemplo |
+|---|---|
+| `SERVER_PORT` | `5000` |
+| `SPRING_DATASOURCE_URL` | `jdbc:mysql://ENDPOINT_RDS:3306/calixtore_db` |
+| `SPRING_DATASOURCE_USERNAME` | usuario de RDS |
+| `SPRING_DATASOURCE_PASSWORD` | contraseña de RDS |
+
+Crea `application.properties` (paso 3) antes de generar el `.jar`:
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+La ruta de verificación de estado es `/calixtoreapp/login`.
+
+## API REST y Postman
+
+Importa `postman/Calixtore.postman_collection.json` y ejecuta la colección
+con la aplicación encendida. Incluye mostrar, registrar, actualizar, eliminar,
+habilitar y deshabilitar. Para probar en AWS cambia la variable `baseUrl`.
+
+Cada ejecución deja una venta anulada y movimientos de inventario de prueba.
 
 ## Pruebas
 

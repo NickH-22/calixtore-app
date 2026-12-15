@@ -19,4 +19,6 @@ public interface RolService {
     RolDto.Response disable(Integer id);
 
     RolDto.Response enable(Integer id);
+
+    void delete(Integer id);
 }

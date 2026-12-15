@@ -19,4 +19,6 @@ public interface FiguraService {
     FiguraDto.Response disable(Integer id);
 
     FiguraDto.Response enable(Integer id);
+
+    void delete(Integer id);
 }

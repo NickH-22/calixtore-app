@@ -12,6 +12,7 @@
     <h1 th:text="${idFigura == null ? 'Nueva figura' : 'Editar figura'}"></h1>
     <form th:action="${idFigura == null} ? @{/figuras} : @{/figuras/{id}(id=${idFigura})}"
           method="post" th:object="${form}">
+        <div th:replace="~{fragments/mensajes :: formulario}"></div>
         <div class="form-grid">
             <div><label>Franquicia</label><select th:field="*{idFranquicia}">
                 <option value="">Seleccione</option>

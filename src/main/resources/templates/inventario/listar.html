@@ -9,6 +9,7 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar('inventario')}"></div>
 <main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
 <h1>Movimientos de inventario</h1>
 <div class="actions"><a class="btn" th:href="@{/inventario/nuevo}">Nuevo movimiento</a></div>
 <table>

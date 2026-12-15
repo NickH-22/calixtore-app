@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import pe.com.calixtore.dto.FranquiciaDto;
@@ -60,12 +61,12 @@ public class FranquiciaController {
         @Valid @ModelAttribute("form") FranquiciaForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.create(toRequest(form)))) {
             cargarFormatos(model);
             model.addAttribute("activePage", "catalogos");
             return "franquicias/form";
         }
-        service.create(toRequest(form));
         return "redirect:/franquicias/listar";
     }
 
@@ -91,13 +92,13 @@ public class FranquiciaController {
         @Valid @ModelAttribute("form") FranquiciaForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.update(id, toRequest(form)))) {
             model.addAttribute("idFranquicia", id);
             cargarFormatos(model);
             model.addAttribute("activePage", "catalogos");
             return "franquicias/form";
         }
-        service.update(id, toRequest(form));
         return "redirect:/franquicias/" + id;
     }
 
@@ -114,6 +115,15 @@ public class FranquiciaController {
         return desdeHabilitar
             ? "redirect:/franquicias/habilitar"
             : "redirect:/franquicias/" + id;
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String eliminar(
+        @PathVariable Integer id, RedirectAttributes redirectAttributes) {
+        service.delete(id);
+        redirectAttributes.addFlashAttribute(
+            "mensaje", "Registro eliminado correctamente");
+        return "redirect:/franquicias";
     }
 
     private void cargarFormatos(Model model) {

@@ -19,4 +19,6 @@ public interface UsuarioService {
     UsuarioDto.Response disable(Integer id);
 
     UsuarioDto.Response enable(Integer id);
+
+    void delete(Integer id);
 }

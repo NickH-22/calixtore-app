@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import pe.com.calixtore.dto.VentaDto;
@@ -64,12 +65,12 @@ public class VentaController {
         @Valid @ModelAttribute("form") VentaForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> ventaService.registrar(toRequest(form)))) {
             cargarCombos(model);
             model.addAttribute("activePage", "ventas");
             return "ventas/form";
         }
-        ventaService.registrar(toRequest(form));
         return "redirect:/ventas/listar";
     }
 
@@ -81,8 +82,11 @@ public class VentaController {
     }
 
     @PostMapping("/{id}/estado")
-    public String cambiarEstado(@PathVariable Integer id) {
+    public String cambiarEstado(
+        @PathVariable Integer id, RedirectAttributes redirectAttributes) {
         ventaService.disable(id);
+        redirectAttributes.addFlashAttribute("mensaje",
+            "Venta anulada. El stock volvió al inventario");
         return "redirect:/ventas/" + id;
     }
 

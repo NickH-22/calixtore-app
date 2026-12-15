@@ -9,6 +9,7 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar('catalogo')}"></div>
 <main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
     <h1>Figuras</h1>
     <div class="actions">
         <a class="btn" th:href="@{/figuras/nuevo}">Nueva figura</a>
@@ -16,16 +17,19 @@
         <a class="btn secondary" th:if="${gestionEstado}" th:href="@{/figuras}">Volver al listado</a>
     </div>
     <table>
-        <thead><tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>ID</th><th>Imagen</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody>
         <tr th:each="figura : ${figuras}">
             <td th:text="${figura.id}"></td>
+            <td><img class="figura-miniatura" th:if="${!#strings.isEmpty(figura.imagenUrl)}" th:src="@{${figura.imagenUrl}}"
+                     th:alt="${figura.nombre}" onerror="this.remove()"></td>
             <td th:text="${figura.nombre}"></td>
             <td th:text="${figura.precio}"></td>
             <td th:text="${figura.stockActual}"></td>
             <td th:text="${figura.estado ? 'Activo' : 'Inactivo'}"></td>
             <td>
                 <a class="btn secondary" th:unless="${gestionEstado}" th:href="@{/figuras/{id}(id=${figura.id})}">Ver</a>
+                <form th:replace="~{fragments/detail-actions :: eliminar(@{/figuras/{id}/eliminar(id=${figura.id})})}"></form>
                 <form th:if="${gestionEstado}" th:action="@{/figuras/{id}/estado(id=${figura.id})}" method="post">
                     <input type="hidden" name="activo" th:value="${!figura.estado}">
                     <input type="hidden" name="desdeHabilitar" value="true">

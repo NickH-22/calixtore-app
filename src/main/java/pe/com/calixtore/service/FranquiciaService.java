@@ -19,4 +19,6 @@ public interface FranquiciaService {
     FranquiciaDto.Response disable(Integer id);
 
     FranquiciaDto.Response enable(Integer id);
+
+    void delete(Integer id);
 }

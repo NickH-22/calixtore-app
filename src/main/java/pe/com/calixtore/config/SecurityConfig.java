@@ -58,7 +58,7 @@ public class SecurityConfig {
                     .hasAnyRole("ADMIN", "VENDEDOR", "ALMACEN")
                 .requestMatchers("/inventario/**")
                     .hasAnyRole("ADMIN", "ALMACEN")
-                .requestMatchers("/ventas/**")
+                .requestMatchers("/ventas/**", "/metodos-pago/**")
                     .hasAnyRole("ADMIN", "VENDEDOR")
                 .requestMatchers("/usuarios/**", "/roles/**")
                     .hasRole("ADMIN")

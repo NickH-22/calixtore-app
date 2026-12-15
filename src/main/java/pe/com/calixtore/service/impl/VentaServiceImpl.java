@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +17,7 @@ import pe.com.calixtore.entity.DetalleVentaEntity;
 import pe.com.calixtore.entity.FiguraEntity;
 import pe.com.calixtore.entity.MovimientoInventarioEntity;
 import pe.com.calixtore.entity.TipoMovimiento;
+import pe.com.calixtore.entity.UsuarioEntity;
 import pe.com.calixtore.entity.VentaEntity;
 import pe.com.calixtore.exception.BusinessRuleException;
 import pe.com.calixtore.exception.ResourceNotFoundException;
@@ -203,12 +205,53 @@ public class VentaServiceImpl implements VentaService {
     @Override
     @Transactional
     public VentaDto.Response disable(Integer id) {
-        var venta = findEntity(id);
+        var venta = ventaRepository.findByIdForUpdate(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Venta no encontrada: " + id));
+        if (!venta.getEstado()) {
+            throw new BusinessRuleException("La venta ya está anulada");
+        }
         venta.setEstado(false);
         ventaRepository.save(venta);
-        return VentaMapper.toResponse(
-            venta,
-            detalleVentaRepository.findByVentaIdVentaOrderByIdDetalleVenta(id));
+
+        var detalles = detalleVentaRepository
+            .findByVentaIdVentaOrderByIdDetalleVenta(id);
+        devolverStock(venta, detalles);
+        return VentaMapper.toResponse(venta, detalles);
+    }
+
+    private void devolverStock(
+        VentaEntity venta, List<DetalleVentaEntity> detalles) {
+        var responsable = usuarioEnSesion(venta);
+        for (DetalleVentaEntity detalle : detalles) {
+            Integer idFigura = detalle.getFigura().getIdFigura();
+            var figura = figuraRepository.findByIdForUpdate(idFigura)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                    "Figura no encontrada: " + idFigura));
+            figura.setStockActual(
+                figura.getStockActual() + detalle.getCantidad());
+            figuraRepository.save(figura);
+
+            movimientoRepository.save(MovimientoInventarioEntity.builder()
+                .figura(figura)
+                .usuario(responsable)
+                .tipoMovimiento(TipoMovimiento.INGRESO)
+                .cantidad(detalle.getCantidad())
+                .observacion("Ingreso por anulación de venta #"
+                    + venta.getIdVenta())
+                .fecha(LocalDateTime.now())
+                .build());
+        }
+    }
+
+    private UsuarioEntity usuarioEnSesion(VentaEntity venta) {
+        var sesion = SecurityContextHolder.getContext().getAuthentication();
+        if (sesion == null) {
+            return venta.getUsuario();
+        }
+        return usuarioRepository
+            .findByNombreUsuarioIgnoreCase(sesion.getName())
+            .orElse(venta.getUsuario());
     }
 
     private void validateRequest(VentaDto.Request request) {

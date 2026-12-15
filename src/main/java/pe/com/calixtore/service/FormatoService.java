@@ -19,4 +19,6 @@ public interface FormatoService {
     FormatoDto.Response disable(Integer id);
 
     FormatoDto.Response enable(Integer id);
+
+    void delete(Integer id);
 }

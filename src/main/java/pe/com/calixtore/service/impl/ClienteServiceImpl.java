@@ -2,6 +2,7 @@ package pe.com.calixtore.service.impl;
 
 import java.util.List;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -79,6 +80,20 @@ public class ClienteServiceImpl implements ClienteService {
         var entity = findEntity(id);
         entity.setEstado(true);
         return ClienteMapper.toResponse(repository.save(entity));
+    }
+
+    @Override
+    @Transactional
+    public void delete(Integer id) {
+        var entity = findEntity(id);
+        try {
+            repository.delete(entity);
+            repository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw new BusinessRuleException(
+                "No se puede eliminar el cliente porque tiene ventas asociadas. "
+                    + "Puedes deshabilitarlo en su lugar");
+        }
     }
 
     private pe.com.calixtore.entity.ClienteEntity findEntity(Integer id) {

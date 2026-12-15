@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Tanjiro Kamado">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f7a5c"/><stop offset="1" stop-color="#0d3b2e"/></linearGradient></defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <path d="M0 0h50v50H0zM100 0h50v50h-50zM50 50h50v50H50zM150 50h50v50h-50zM0 100h50v50H0zM100 100h50v50h-50z" fill="#fff" opacity=".18" transform="translate(100 70)"/>
+  <text x="200" y="300" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#fff">Tanjiro Kamado</text>
+  <text x="200" y="338" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#fff" opacity=".85">Nendoroid</text>
+</svg>

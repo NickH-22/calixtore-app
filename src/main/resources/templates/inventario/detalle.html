@@ -5,6 +5,7 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar('inventario')}"></div>
 <main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
     <h1>Movimiento <span th:text="${movimiento.id}"></span></h1>
     <p><b>Figura:</b> <span th:text="${movimiento.figura}"></span></p>
     <p><b>Usuario:</b> <span th:text="${movimiento.usuario}"></span></p>

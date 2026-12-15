@@ -2,6 +2,8 @@ package pe.com.calixtore.service.impl;
 
 import java.util.List;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -91,6 +93,26 @@ public class UsuarioServiceImpl implements UsuarioService {
         var entity = findEntity(id);
         entity.setEstado(true);
         return UsuarioMapper.toResponse(repository.save(entity));
+    }
+
+    @Override
+    @Transactional
+    public void delete(Integer id) {
+        var entity = findEntity(id);
+        var sesion = SecurityContextHolder.getContext().getAuthentication();
+        if (sesion != null
+            && entity.getNombreUsuario().equalsIgnoreCase(sesion.getName())) {
+            throw new BusinessRuleException(
+                "No puedes eliminar tu propio usuario");
+        }
+        try {
+            repository.delete(entity);
+            repository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw new BusinessRuleException(
+                "No se puede eliminar el usuario porque tiene ventas o movimientos asociados. "
+                    + "Puedes deshabilitarlo en su lugar");
+        }
     }
 
     private pe.com.calixtore.entity.UsuarioEntity findEntity(Integer id) {

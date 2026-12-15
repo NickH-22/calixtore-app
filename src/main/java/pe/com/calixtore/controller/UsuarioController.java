@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import pe.com.calixtore.dto.UsuarioDto;
@@ -58,12 +59,12 @@ public class UsuarioController {
         @Valid @ModelAttribute("form") UsuarioForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.create(toRequest(form)))) {
             cargarRoles(model);
             model.addAttribute("activePage", "usuarios");
             return "usuarios/form";
         }
-        service.create(toRequest(form));
         return "redirect:/usuarios/listar";
     }
 
@@ -89,13 +90,13 @@ public class UsuarioController {
         @Valid @ModelAttribute("form") UsuarioForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.update(id, toRequest(form)))) {
             model.addAttribute("idUsuario", id);
             cargarRoles(model);
             model.addAttribute("activePage", "usuarios");
             return "usuarios/form";
         }
-        service.update(id, toRequest(form));
         return "redirect:/usuarios/" + id;
     }
 
@@ -112,6 +113,15 @@ public class UsuarioController {
         return desdeHabilitar
             ? "redirect:/usuarios/habilitar"
             : "redirect:/usuarios/" + id;
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String eliminar(
+        @PathVariable Integer id, RedirectAttributes redirectAttributes) {
+        service.delete(id);
+        redirectAttributes.addFlashAttribute(
+            "mensaje", "Registro eliminado correctamente");
+        return "redirect:/usuarios";
     }
 
     private void cargarRoles(Model model) {

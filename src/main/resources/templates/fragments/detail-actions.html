@@ -7,5 +7,12 @@
         onclick="window.history.back()">
     Volver
 </button>
+<form th:fragment="eliminar(url)"
+      class="inline-form"
+      th:action="${url}"
+      method="post"
+      onsubmit="return confirm('¿Seguro que deseas eliminar este registro? No se puede deshacer.')">
+    <button class="btn danger" type="submit">Eliminar</button>
+</form>
 </body>
 </html>

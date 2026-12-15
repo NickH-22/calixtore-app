@@ -8,6 +8,8 @@ public interface MetodoPagoService {
 
     List<MetodoPagoDto.Response> findAll();
 
+    List<MetodoPagoDto.Response> findAllIncludingInactive();
+
     MetodoPagoDto.Response findById(Integer id);
 
     MetodoPagoDto.Response create(MetodoPagoDto.Request request);
@@ -17,4 +19,6 @@ public interface MetodoPagoService {
     MetodoPagoDto.Response disable(Integer id);
 
     MetodoPagoDto.Response enable(Integer id);
+
+    void delete(Integer id);
 }

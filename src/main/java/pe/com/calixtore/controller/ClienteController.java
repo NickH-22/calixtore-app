@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import pe.com.calixtore.dto.ClienteDto;
@@ -55,11 +56,11 @@ public class ClienteController {
         @Valid @ModelAttribute("form") ClienteForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.create(toRequest(form)))) {
             model.addAttribute("activePage", "clientes");
             return "clientes/form";
         }
-        service.create(toRequest(form));
         return "redirect:/clientes";
     }
 
@@ -86,12 +87,12 @@ public class ClienteController {
         @Valid @ModelAttribute("form") ClienteForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.update(id, toRequest(form)))) {
             model.addAttribute("idCliente", id);
             model.addAttribute("activePage", "clientes");
             return "clientes/form";
         }
-        service.update(id, toRequest(form));
         return "redirect:/clientes/" + id;
     }
 
@@ -109,6 +110,16 @@ public class ClienteController {
         return desdeHabilitar
             ? "redirect:/clientes/habilitar"
             : "redirect:/clientes/" + id;
+    }
+
+    @PostMapping("/{id}/eliminar")
+    @PreAuthorize("hasAnyRole('ADMIN','VENDEDOR')")
+    public String eliminar(
+        @PathVariable Integer id, RedirectAttributes redirectAttributes) {
+        service.delete(id);
+        redirectAttributes.addFlashAttribute(
+            "mensaje", "Registro eliminado correctamente");
+        return "redirect:/clientes";
     }
 
     private ClienteDto.Request toRequest(ClienteForm form) {

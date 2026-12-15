@@ -5,6 +5,7 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar('roles')}"></div>
 <main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
     <h1>Roles</h1>
     <div class="actions">
         <a class="btn" th:href="@{/roles/nuevo}">Nuevo rol</a>
@@ -17,6 +18,7 @@
         <td th:text="${rol.descripcion}"></td><td th:text="${rol.estado ? 'Activo' : 'Inactivo'}"></td>
         <td>
             <a class="btn secondary" th:unless="${gestionEstado}" th:href="@{/roles/{id}(id=${rol.id})}">Ver</a>
+            <form th:replace="~{fragments/detail-actions :: eliminar(@{/roles/{id}/eliminar(id=${rol.id})})}"></form>
             <form th:if="${gestionEstado}" th:action="@{/roles/{id}/estado(id=${rol.id})}" method="post">
                 <input type="hidden" name="activo" th:value="${!rol.estado}">
                 <input type="hidden" name="desdeHabilitar" value="true">

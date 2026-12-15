@@ -58,17 +58,12 @@ public class InventarioController {
         @Valid @ModelAttribute("form") MovimientoInventarioForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> movimientoService.registrar(toRequest(form)))) {
             cargarCombos(model);
             model.addAttribute("activePage", "inventario");
             return "inventario/form";
         }
-        movimientoService.registrar(new MovimientoInventarioDto.Request(
-            form.getIdFigura(),
-            form.getIdUsuario(),
-            form.getTipoMovimiento(),
-            form.getCantidad(),
-            form.getObservacion()));
         return "redirect:/inventario/listar";
     }
 
@@ -77,6 +72,16 @@ public class InventarioController {
         model.addAttribute("movimiento", movimientoService.findById(id));
         model.addAttribute("activePage", "inventario");
         return "inventario/detalle";
+    }
+
+    private MovimientoInventarioDto.Request toRequest(
+        MovimientoInventarioForm form) {
+        return new MovimientoInventarioDto.Request(
+            form.getIdFigura(),
+            form.getIdUsuario(),
+            form.getTipoMovimiento(),
+            form.getCantidad(),
+            form.getObservacion());
     }
 
     private void cargarCombos(Model model) {

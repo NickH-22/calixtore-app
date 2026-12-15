@@ -5,7 +5,10 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar('catalogo')}"></div>
 <main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
     <h1 th:text="${figura.nombre}"></h1>
+    <img class="figura-imagen" th:if="${!#strings.isEmpty(figura.imagenUrl)}" th:src="@{${figura.imagenUrl}}"
+         th:alt="${figura.nombre}" onerror="this.remove()">
     <p><b>Franquicia:</b> <span th:text="${figura.franquicia}"></span></p>
     <p><b>Formato:</b> <span th:text="${figura.formato}"></span></p>
     <p><b>Línea:</b> <span th:text="${figura.linea}"></span></p>
@@ -22,6 +25,7 @@
             <button class="btn secondary" type="submit"
                     th:text="${figura.estado ? 'Deshabilitar' : 'Habilitar'}"></button>
         </form>
+        <form th:replace="~{fragments/detail-actions :: eliminar(@{/figuras/{id}/eliminar(id=${figura.id})})}"></form>
         <div th:replace="~{fragments/detail-actions :: back}"></div>
     </div>
 </main>

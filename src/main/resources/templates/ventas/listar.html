@@ -9,6 +9,7 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar('ventas')}"></div>
 <main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
 <h1>Ventas</h1>
 <div class="actions"><a class="btn" th:href="@{/ventas/nuevo}">Nueva venta</a></div>
 <table>

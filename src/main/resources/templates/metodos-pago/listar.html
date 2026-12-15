@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Métodos de pago</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('catalogos')}"></div>
+<main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
+    <h1>Métodos de pago</h1>
+    <div class="actions">
+        <a class="btn" th:href="@{/metodos-pago/nuevo}">Nuevo método de pago</a>
+        <a class="btn secondary" th:unless="${gestionEstado}" th:href="@{/metodos-pago/habilitar}">Gestionar estados</a>
+        <a class="btn secondary" th:if="${gestionEstado}" th:href="@{/metodos-pago/listar}">Volver al listado</a>
+    </div>
+    <table><thead><tr><th>ID</th><th>Nombre</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody><tr th:each="metodoPago : ${metodosPago}">
+        <td th:text="${metodoPago.id}"></td><td th:text="${metodoPago.nombre}"></td>
+        <td th:text="${metodoPago.descripcion}"></td>
+        <td th:text="${metodoPago.estado ? 'Activo' : 'Inactivo'}"></td>
+        <td>
+            <a class="btn secondary" th:unless="${gestionEstado}" th:href="@{/metodos-pago/{id}(id=${metodoPago.id})}">Ver</a>
+            <form th:replace="~{fragments/detail-actions :: eliminar(@{/metodos-pago/{id}/eliminar(id=${metodoPago.id})})}"></form>
+            <form th:if="${gestionEstado}" th:action="@{/metodos-pago/{id}/estado(id=${metodoPago.id})}" method="post">
+                <input type="hidden" name="activo" th:value="${!metodoPago.estado}">
+                <input type="hidden" name="desdeHabilitar" value="true">
+                <button class="btn secondary" type="submit"
+                        th:text="${metodoPago.estado ? 'Deshabilitar' : 'Habilitar'}"></button>
+            </form>
+        </td>
+    </tr></tbody></table>
+</main>
+</body>
+</html>

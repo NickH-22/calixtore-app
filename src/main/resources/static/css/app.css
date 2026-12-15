@@ -722,3 +722,44 @@ html:has(body.login-page) {
     min-width: 0;
     box-sizing: border-box;
 }
+
+/* ===== Acciones, avisos e imágenes ===== */
+
+.btn.danger {
+    border-color: #c62828;
+    background: #fff;
+    color: #c62828;
+}
+
+.btn.danger:hover {
+    background: #c62828;
+    color: #fff;
+}
+
+button.btn {
+    font: inherit;
+    cursor: pointer;
+}
+
+.inline-form {
+    display: inline-block;
+}
+
+.page form > .alert {
+    margin-bottom: 1rem;
+}
+
+.figura-imagen {
+    float: right;
+    width: min(260px, 40%);
+    margin: 0 0 1rem 1rem;
+    border-radius: 0.5rem;
+}
+
+.figura-miniatura {
+    display: block;
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 0.35rem;
+}

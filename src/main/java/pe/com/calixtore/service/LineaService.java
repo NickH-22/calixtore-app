@@ -19,4 +19,6 @@ public interface LineaService {
     LineaDto.Response disable(Integer id);
 
     LineaDto.Response enable(Integer id);
+
+    void delete(Integer id);
 }

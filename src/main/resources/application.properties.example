@@ -9,6 +9,8 @@ server.port=8089
 server.servlet.context-path=/calixtoreapp
 
 # Conexion MySQL / Amazon RDS
+# En AWS no edites esto: usa las variables SERVER_PORT, SPRING_DATASOURCE_URL,
+# SPRING_DATASOURCE_USERNAME y SPRING_DATASOURCE_PASSWORD (ver README).
 spring.datasource.url=jdbc:mysql://localhost:3306/calixtore_db
 spring.datasource.username=TU_USUARIO
 spring.datasource.password=TU_CLAVE

@@ -7,6 +7,7 @@
 <main class="page">
     <h1>Registrar venta</h1>
     <form th:action="@{/ventas}" method="post" th:object="${form}">
+        <div th:replace="~{fragments/mensajes :: formulario}"></div>
         <div class="form-grid">
             <div><label>Cliente</label><select th:field="*{idCliente}">
                 <option value="">Seleccione</option>
@@ -49,7 +50,7 @@ function agregarDetalle() {
     const clone = rows[0].cloneNode(true);
     const index = rows.length;
     clone.querySelectorAll('[name]').forEach(el => {
-        el.name = el.name.replace(/items\\[\\d+\\]/, 'items[' + index + ']');
+        el.name = el.name.replace(/items\[\d+\]/, 'items[' + index + ']');
         el.value = '';
     });
     items.appendChild(clone);

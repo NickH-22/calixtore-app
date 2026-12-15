@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="avisos">
+    <p class="alert success" th:if="${mensaje}" th:text="${mensaje}"></p>
+    <p class="alert error" th:if="${error}" th:text="${error}"></p>
+</div>
+<div th:fragment="formulario" class="alert error" th:if="${#fields.hasGlobalErrors()}">
+    <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+</div>
+</body>
+</html>

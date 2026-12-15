@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import pe.com.calixtore.dto.MarcaDto;
@@ -54,11 +55,11 @@ public class MarcaController {
         @Valid @ModelAttribute("form") CatalogoMaestroForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.create(toRequest(form)))) {
             model.addAttribute("activePage", "catalogos");
             return "marcas/form";
         }
-        service.create(toRequest(form));
         return "redirect:/marcas/listar";
     }
 
@@ -83,12 +84,12 @@ public class MarcaController {
         @Valid @ModelAttribute("form") CatalogoMaestroForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.update(id, toRequest(form)))) {
             model.addAttribute("idMarca", id);
             model.addAttribute("activePage", "catalogos");
             return "marcas/form";
         }
-        service.update(id, toRequest(form));
         return "redirect:/marcas/" + id;
     }
 
@@ -105,6 +106,15 @@ public class MarcaController {
         return desdeHabilitar
             ? "redirect:/marcas/habilitar"
             : "redirect:/marcas/" + id;
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String eliminar(
+        @PathVariable Integer id, RedirectAttributes redirectAttributes) {
+        service.delete(id);
+        redirectAttributes.addFlashAttribute(
+            "mensaje", "Registro eliminado correctamente");
+        return "redirect:/marcas";
     }
 
     private MarcaDto.Request toRequest(CatalogoMaestroForm form) {

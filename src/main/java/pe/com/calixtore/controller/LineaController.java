@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import pe.com.calixtore.dto.LineaDto;
@@ -60,12 +61,12 @@ public class LineaController {
         @Valid @ModelAttribute("form") LineaForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.create(toRequest(form)))) {
             cargarMarcas(model);
             model.addAttribute("activePage", "catalogos");
             return "lineas/form";
         }
-        service.create(toRequest(form));
         return "redirect:/lineas/listar";
     }
 
@@ -91,13 +92,13 @@ public class LineaController {
         @Valid @ModelAttribute("form") LineaForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.update(id, toRequest(form)))) {
             model.addAttribute("idLinea", id);
             cargarMarcas(model);
             model.addAttribute("activePage", "catalogos");
             return "lineas/form";
         }
-        service.update(id, toRequest(form));
         return "redirect:/lineas/" + id;
     }
 
@@ -114,6 +115,15 @@ public class LineaController {
         return desdeHabilitar
             ? "redirect:/lineas/habilitar"
             : "redirect:/lineas/" + id;
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String eliminar(
+        @PathVariable Integer id, RedirectAttributes redirectAttributes) {
+        service.delete(id);
+        redirectAttributes.addFlashAttribute(
+            "mensaje", "Registro eliminado correctamente");
+        return "redirect:/lineas";
     }
 
     private void cargarMarcas(Model model) {

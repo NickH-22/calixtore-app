@@ -191,9 +191,9 @@ INSERT INTO Rol (nombre, descripcion) VALUES
 ('ALMACEN', 'Control de inventario');
 
 INSERT INTO Usuario (id_rol, nombre_usuario, clave, nombre_completo, correo) VALUES
-(1, 'admin', 'admin123', 'Administrador Calixtore', 'admin@calixtore.pe'),
-(2, 'vendedor1', 'venta123', 'Lucía Paredes', 'lucia@calixtore.pe'),
-(3, 'almacen1', 'stock123', 'Marco Salazar', 'marco@calixtore.pe');
+(1, 'admin', '{bcrypt}$2a$10$2PNbOxuB9npyXDqVF315/evNNiNBR1G9uzEBpA1nbyx7PW17WfI2W', 'Administrador Calixtore', 'admin@calixtore.pe'),
+(2, 'vendedor1', '{bcrypt}$2a$10$mJzTlLOm1deI5hmzuyp6v.8QwXYizDZPV6aPlTrinuXLh4HnD6f/u', 'Lucía Paredes', 'lucia@calixtore.pe'),
+(3, 'almacen1', '{bcrypt}$2a$10$zLGWewAAVboplc1xyDYGmeS0x/wBfu0s7Qc1GZ7vsMOQBg5dtfQHK', 'Marco Salazar', 'marco@calixtore.pe');
 
 INSERT INTO Formato (nombre, descripcion) VALUES
 ('Anime', 'Figuras de series anime'),
@@ -230,10 +230,10 @@ INSERT INTO Cliente (nombres, apellidos, documento_identidad, direccion, telefon
 ('José', 'Ramos Vega', '10293847', 'Calle Arequipa 789, Lima', '923456789', 'jose@example.com');
 
 INSERT INTO Figura (id_franquicia, id_linea, nombre, personaje, escala, precio, stock_actual, imagen_url) VALUES
-(1, 1, 'Tanjiro Kamado Nendoroid', 'Tanjiro Kamado', '1/8', 229.90, 8, '/images/tanjiro-nendoroid.jpg'),
-(2, 2, 'Gojo Satoru Pop Up Parade', 'Satoru Gojo', '1/7', 189.90, 5, '/images/gojo-popup.jpg'),
-(3, 3, 'Monkey D. Luffy S.H.Figuarts', 'Monkey D. Luffy', '1/12', 299.90, 3, '/images/luffy-shf.jpg'),
-(4, 5, 'Link ARTFX J', 'Link', '1/7', 459.90, 2, '/images/link-artfxj.jpg');
+(1, 1, 'Tanjiro Kamado Nendoroid', 'Tanjiro Kamado', '1/8', 229.90, 8, '/images/tanjiro-nendoroid.svg'),
+(2, 2, 'Gojo Satoru Pop Up Parade', 'Satoru Gojo', '1/7', 189.90, 5, '/images/gojo-popup.svg'),
+(3, 3, 'Monkey D. Luffy S.H.Figuarts', 'Monkey D. Luffy', '1/12', 299.90, 3, '/images/luffy-shf.svg'),
+(4, 5, 'Link ARTFX J', 'Link', '1/7', 459.90, 2, '/images/link-artfxj.svg');
 
 INSERT INTO Movimiento_Inventario (id_figura, id_usuario, tipo_movimiento, cantidad, observacion) VALUES
 (1, 3, 'INGRESO', 8, 'Ingreso inicial de stock'),

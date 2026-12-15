@@ -5,6 +5,7 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar('catalogos')}"></div>
 <main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
     <h1 th:text="${franquicia.nombre}"></h1>
     <p><b>Formato:</b> <span th:text="${franquicia.formato}"></span></p>
     <p><b>Descripción:</b> <span th:text="${franquicia.descripcion}"></span></p>
@@ -14,6 +15,7 @@
             <button class="btn secondary" type="submit"
                     th:text="${franquicia.estado ? 'Deshabilitar' : 'Habilitar'}"></button>
         </form>
+        <form th:replace="~{fragments/detail-actions :: eliminar(@{/franquicias/{id}/eliminar(id=${franquicia.id})})}"></form>
         <div th:replace="~{fragments/detail-actions :: back}"></div>
     </div>
 </main>

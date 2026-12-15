@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import pe.com.calixtore.dto.RolDto;
@@ -54,11 +55,11 @@ public class RolController {
         @Valid @ModelAttribute("form") RolForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.create(toRequest(form)))) {
             model.addAttribute("activePage", "roles");
             return "roles/form";
         }
-        service.create(toRequest(form));
         return "redirect:/roles/listar";
     }
 
@@ -83,12 +84,12 @@ public class RolController {
         @Valid @ModelAttribute("form") RolForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.update(id, toRequest(form)))) {
             model.addAttribute("idRol", id);
             model.addAttribute("activePage", "roles");
             return "roles/form";
         }
-        service.update(id, toRequest(form));
         return "redirect:/roles/" + id;
     }
 
@@ -105,6 +106,15 @@ public class RolController {
         return desdeHabilitar
             ? "redirect:/roles/habilitar"
             : "redirect:/roles/" + id;
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String eliminar(
+        @PathVariable Integer id, RedirectAttributes redirectAttributes) {
+        service.delete(id);
+        redirectAttributes.addFlashAttribute(
+            "mensaje", "Registro eliminado correctamente");
+        return "redirect:/roles";
     }
 
     private RolDto.Request toRequest(RolForm form) {

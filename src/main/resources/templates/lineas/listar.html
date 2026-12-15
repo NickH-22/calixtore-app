@@ -5,6 +5,7 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar('catalogos')}"></div>
 <main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
     <h1>Líneas</h1>
     <div class="actions">
         <a class="btn" th:href="@{/lineas/nuevo}">Nueva línea</a>
@@ -18,6 +19,7 @@
         <td th:text="${linea.estado ? 'Activo' : 'Inactivo'}"></td>
         <td>
             <a class="btn secondary" th:unless="${gestionEstado}" th:href="@{/lineas/{id}(id=${linea.id})}">Ver</a>
+            <form th:replace="~{fragments/detail-actions :: eliminar(@{/lineas/{id}/eliminar(id=${linea.id})})}"></form>
             <form th:if="${gestionEstado}" th:action="@{/lineas/{id}/estado(id=${linea.id})}" method="post">
                 <input type="hidden" name="activo" th:value="${!linea.estado}">
                 <input type="hidden" name="desdeHabilitar" value="true">

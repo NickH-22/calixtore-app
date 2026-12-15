@@ -8,6 +8,7 @@
     <h1 th:text="${idLinea == null ? 'Nueva línea' : 'Editar línea'}"></h1>
     <form th:action="${idLinea == null} ? @{/lineas} : @{/lineas/{id}(id=${idLinea})}"
           method="post" th:object="${form}">
+        <div th:replace="~{fragments/mensajes :: formulario}"></div>
         <div class="form-grid">
             <div><label>Marca activa</label><select th:field="*{idMarca}">
                 <option value="">Seleccione</option>

@@ -7,13 +7,17 @@ import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.persistence.OptimisticLockException;
 import jakarta.validation.ConstraintViolationException;
@@ -80,6 +84,34 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleAccessDenied(
         AccessDeniedException ex, WebRequest request) {
         return build(HttpStatus.FORBIDDEN, "Acceso denegado", request, Map.of());
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public Object handleNoResource(
+        NoResourceFoundException ex, WebRequest request) {
+        String mensaje = "La página solicitada no existe";
+        if (request.getDescription(false)
+            .startsWith("uri=" + request.getContextPath() + "/api/")) {
+            return build(HttpStatus.NOT_FOUND, mensaje, request, Map.of());
+        }
+        return WebExceptionHandler.pagina(HttpStatus.NOT_FOUND, mensaje);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiError> handleMethodNotSupported(
+        HttpRequestMethodNotSupportedException ex, WebRequest request) {
+        return build(HttpStatus.METHOD_NOT_ALLOWED,
+            "Método no permitido: " + ex.getMethod(), request, Map.of());
+    }
+
+    @ExceptionHandler({
+        HttpMessageNotReadableException.class,
+        MethodArgumentTypeMismatchException.class
+    })
+    public ResponseEntity<ApiError> handleBadRequest(
+        Exception ex, WebRequest request) {
+        return build(HttpStatus.BAD_REQUEST,
+            "La solicitud tiene un formato inválido", request, Map.of());
     }
 
     @ExceptionHandler(Exception.class)

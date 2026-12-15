@@ -8,6 +8,7 @@
     <h1 th:text="${idRol == null ? 'Nuevo rol' : 'Editar rol'}"></h1>
     <form th:action="${idRol == null} ? @{/roles} : @{/roles/{id}(id=${idRol})}"
           method="post" th:object="${form}">
+        <div th:replace="~{fragments/mensajes :: formulario}"></div>
         <div class="form-grid">
             <div><label>Nombre</label><input th:field="*{nombre}">
                 <span class="error" th:errors="*{nombre}"></span></div>

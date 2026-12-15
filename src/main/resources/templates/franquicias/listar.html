@@ -5,6 +5,7 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar('catalogos')}"></div>
 <main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
     <h1>Franquicias</h1>
     <div class="actions">
         <a class="btn" th:href="@{/franquicias/nuevo}">Nueva franquicia</a>
@@ -18,6 +19,7 @@
         <td th:text="${franquicia.estado ? 'Activo' : 'Inactivo'}"></td>
         <td>
             <a class="btn secondary" th:unless="${gestionEstado}" th:href="@{/franquicias/{id}(id=${franquicia.id})}">Ver</a>
+            <form th:replace="~{fragments/detail-actions :: eliminar(@{/franquicias/{id}/eliminar(id=${franquicia.id})})}"></form>
             <form th:if="${gestionEstado}" th:action="@{/franquicias/{id}/estado(id=${franquicia.id})}" method="post">
                 <input type="hidden" name="activo" th:value="${!franquicia.estado}">
                 <input type="hidden" name="desdeHabilitar" value="true">

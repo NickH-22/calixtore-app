@@ -1,6 +1,7 @@
 package pe.com.calixtore.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -17,9 +18,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import pe.com.calixtore.dto.VentaDto;
 import pe.com.calixtore.entity.ClienteEntity;
+import pe.com.calixtore.entity.DetalleVentaEntity;
 import pe.com.calixtore.entity.FiguraEntity;
 import pe.com.calixtore.entity.MetodoPagoEntity;
 import pe.com.calixtore.entity.UsuarioEntity;
+import pe.com.calixtore.entity.VentaEntity;
+import pe.com.calixtore.exception.BusinessRuleException;
 import pe.com.calixtore.repository.ClienteRepository;
 import pe.com.calixtore.repository.DetalleVentaRepository;
 import pe.com.calixtore.repository.FiguraRepository;
@@ -116,6 +120,40 @@ class VentaServiceImplTest {
         assertThat(result.descuento()).isEqualByComparingTo("15.00");
         assertThat(result.total()).isEqualByComparingTo("185.00");
         assertThat(figura.getStockActual()).isEqualTo(3);
+        verify(movimientoRepository).save(any());
+    }
+
+    @Test
+    void anularVentaDevuelveElStockUnaSolaVez() {
+        var usuario = UsuarioEntity.builder()
+            .idUsuario(2).nombreUsuario("vendedor1").build();
+        var venta = VentaEntity.builder()
+            .idVenta(10)
+            .cliente(ClienteEntity.builder()
+                .idCliente(1).nombres("Carlos").apellidos("Huaman").build())
+            .usuario(usuario)
+            .metodoPago(MetodoPagoEntity.builder()
+                .idMetodoPago(3).nombre("EFECTIVO").build())
+            .estado(true)
+            .build();
+        var figura = FiguraEntity.builder()
+            .idFigura(4).nombre("Figura prueba").stockActual(3).build();
+        when(ventaRepository.findByIdForUpdate(10))
+            .thenReturn(Optional.of(venta));
+        when(detalleVentaRepository
+            .findByVentaIdVentaOrderByIdDetalleVenta(10))
+            .thenReturn(List.of(DetalleVentaEntity.builder()
+                .figura(figura).cantidad(2).build()));
+        when(figuraRepository.findByIdForUpdate(4))
+            .thenReturn(Optional.of(figura));
+
+        var result = service.disable(10);
+
+        assertThat(result.estado()).isFalse();
+        assertThat(figura.getStockActual()).isEqualTo(5);
+        assertThatThrownBy(() -> service.disable(10))
+            .isInstanceOf(BusinessRuleException.class);
+        assertThat(figura.getStockActual()).isEqualTo(5);
         verify(movimientoRepository).save(any());
     }
 }

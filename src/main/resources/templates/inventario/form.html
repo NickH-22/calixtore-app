@@ -7,6 +7,7 @@
 <main class="page">
     <h1>Registrar movimiento</h1>
     <form th:action="@{/inventario}" method="post" th:object="${form}">
+        <div th:replace="~{fragments/mensajes :: formulario}"></div>
         <div class="form-grid">
             <div><label>Figura</label><select th:field="*{idFigura}">
                 <option value="">Seleccione</option>

@@ -5,6 +5,7 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar('usuarios')}"></div>
 <main class="page">
+    <div th:replace="~{fragments/mensajes :: avisos}"></div>
     <h1 th:text="${usuario.nombreUsuario}"></h1>
     <p><b>Nombre:</b> <span th:text="${usuario.nombreCompleto}"></span></p>
     <p><b>Correo:</b> <span th:text="${usuario.correo}"></span></p>
@@ -15,6 +16,7 @@
             <button class="btn secondary" type="submit"
                     th:text="${usuario.estado ? 'Deshabilitar' : 'Habilitar'}"></button>
         </form>
+        <form th:replace="~{fragments/detail-actions :: eliminar(@{/usuarios/{id}/eliminar(id=${usuario.id})})}"></form>
         <div th:replace="~{fragments/detail-actions :: back}"></div>
     </div>
 </main>

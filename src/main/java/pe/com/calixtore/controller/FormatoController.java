@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import pe.com.calixtore.dto.FormatoDto;
@@ -54,11 +55,11 @@ public class FormatoController {
         @Valid @ModelAttribute("form") FormatoForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.create(toRequest(form)))) {
             model.addAttribute("activePage", "catalogos");
             return "formatos/form";
         }
-        service.create(toRequest(form));
         return "redirect:/formatos/listar";
     }
 
@@ -83,12 +84,12 @@ public class FormatoController {
         @Valid @ModelAttribute("form") FormatoForm form,
         BindingResult bindingResult,
         Model model) {
-        if (bindingResult.hasErrors()) {
+        if (!FormularioHelper.guardar(
+            bindingResult, () -> service.update(id, toRequest(form)))) {
             model.addAttribute("idFormato", id);
             model.addAttribute("activePage", "catalogos");
             return "formatos/form";
         }
-        service.update(id, toRequest(form));
         return "redirect:/formatos/" + id;
     }
 
@@ -105,6 +106,15 @@ public class FormatoController {
         return desdeHabilitar
             ? "redirect:/formatos/habilitar"
             : "redirect:/formatos/" + id;
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String eliminar(
+        @PathVariable Integer id, RedirectAttributes redirectAttributes) {
+        service.delete(id);
+        redirectAttributes.addFlashAttribute(
+            "mensaje", "Registro eliminado correctamente");
+        return "redirect:/formatos";
     }
 
     private FormatoDto.Request toRequest(FormatoForm form) {
